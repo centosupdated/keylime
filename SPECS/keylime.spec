@@ -7,7 +7,7 @@
 %global debug_package %{nil}
 
 Name:    keylime
-Version: 6.5.0
+Version: 6.5.1
 Release: 1%{?dist}
 Summary: Open source TPM software for Bootstrapping and Maintaining Trust
 
@@ -338,6 +338,10 @@ fi
 %license LICENSE
 
 %changelog
+* Thu Oct 13 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1
+- Update to 6.5.1
+  Resolves: CVE-2022-3500
+
 * Tue Sep 13 2022 Sergio Correia <scorreia@redhat.com> - 6.5.0-1
 - Update to 6.5.0
   Resolves: rhbz#2120686 - Keylime configuration is too complex
