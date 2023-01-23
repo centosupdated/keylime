@@ -8,7 +8,7 @@
 
 Name:    keylime
 Version: 6.5.1
-Release: 1%{?dist}
+Release: 1%{?dist}.4
 Summary: Open source TPM software for Bootstrapping and Maintaining Trust
 
 URL:            https://github.com/keylime/keylime
@@ -17,6 +17,11 @@ Source1:        %{srcname}.sysusers
 Source2:        %{srcname}.te
 Source3:        %{srcname}.if
 Source4:        %{srcname}.fc
+
+Patch: 0001-ima-Fix-log-evaluation-on-quick-succession-execution.patch
+Patch: 0002-tpm_bootlog_enrich-Get-DevicePath-length-from-Length.patch
+Patch: 0003-Backport-upsteam-PR-1156.patch
+Patch: 0004-Do-not-use-default-values-that-need-reading-the-conf.patch
 
 License: ASL 2.0 and MIT
 
@@ -86,6 +91,7 @@ Requires: python3-lark-parser
 Requires: python3-pyasn1
 Requires: python3-pyasn1-modules
 Requires: tpm2-tools
+Requires: openssl
 
 %description -n python3-%{srcname}
 The python3-keylime module implements the functionality used
@@ -183,7 +189,8 @@ rm -f %{buildroot}/%{_bindir}/%{srcname}_userdata_encrypt
 mkdir -p %{buildroot}/%{_datadir}/%{srcname}/scripts
 for s in create_allowlist.sh \
          create_mb_refstate \
-         create_policy; do
+         create_policy \
+         ek-openssl-verify; do
     install -Dpm 755 scripts/${s} \
         %{buildroot}/%{_datadir}/%{srcname}/scripts/${s}
 done
@@ -333,11 +340,28 @@ fi
 %{_tmpfilesdir}/%{srcname}.conf
 %{_sysusersdir}/%{srcname}.conf
 %{_datadir}/%{srcname}/scripts/create_allowlist.sh
+%{_datadir}/%{srcname}/scripts/ek-openssl-verify
 
 %files
 %license LICENSE
 
 %changelog
+* Tue Nov 15 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.4
+- Do not use default values that need reading the config in methods
+  Resolves: rhbz#2142033 - Registrar may crash during EK validation when require_ek_cert is enabled [rhel-9.1.0.z]
+
+* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.3
+- Backport upstream PR#1156
+  Resolves: rhbz#2142033 - Registrar may crash during EK validation when require_ek_cert is enabled [rhel-9.1.0.z]
+
+* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.2
+- Segmentation fault in create_mb_refstate script
+  Resolves: rhbz#2142034 - Segmentation fault in /usr/share/keylime/create_mb_refstate script [rhel-9.1.0.z]
+
+* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.1
+- ima: Fix log evaluation on quick-succession execution of scripts
+  Resolves: rhbz#2142032 - agent fails IMA attestation when one scripts is executed quickly after the other [rhel-9.1.0.z]
+
 * Thu Oct 13 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1
 - Update to 6.5.1
   Resolves: CVE-2022-3500
