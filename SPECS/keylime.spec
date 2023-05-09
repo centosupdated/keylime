@@ -1,4 +1,5 @@
 %global srcname keylime
+%global policy_version 1.0.0
 %global with_selinux 1
 %global selinuxtype targeted
 
@@ -7,21 +8,18 @@
 %global debug_package %{nil}
 
 Name:    keylime
-Version: 6.5.1
-Release: 1%{?dist}.4
+Version: 6.5.2
+Release: 4%{?dist}
 Summary: Open source TPM software for Bootstrapping and Maintaining Trust
 
 URL:            https://github.com/keylime/keylime
 Source0:        https://github.com/keylime/keylime/archive/refs/tags/v%{version}.tar.gz
 Source1:        %{srcname}.sysusers
-Source2:        %{srcname}.te
-Source3:        %{srcname}.if
-Source4:        %{srcname}.fc
+Source2:        https://github.com/RedHat-SP-Security/%{name}-selinux/archive/v%{policy_version}/keylime-selinux-%{policy_version}.tar.gz
 
-Patch: 0001-ima-Fix-log-evaluation-on-quick-succession-execution.patch
-Patch: 0002-tpm_bootlog_enrich-Get-DevicePath-length-from-Length.patch
-Patch: 0003-Backport-upsteam-PR-1156.patch
-Patch: 0004-Do-not-use-default-values-that-need-reading-the-conf.patch
+Patch: 0001-Do-not-use-default-values-that-need-reading-the-conf.patch
+Patch: 0002-Switch-to-sha256-hashes-for-signatures.patch
+Patch: 0003-logging-remove-option-to-log-into-separate-file.patch
 
 License: ASL 2.0 and MIT
 
@@ -145,15 +143,12 @@ Requires: python3-%{srcname} = %{version}-%{release}
 The Keylime Tenant can be used to provision a Keylime Agent.
 
 %prep
-%autosetup -S git -n %{srcname}-%{version}
+%autosetup -S git -n %{srcname}-%{version} -a2
 
 %if 0%{?with_selinux}
 # SELinux policy (originally from selinux-policy-contrib)
 # this policy module will override the production module
 mkdir selinux
-cp -p %{SOURCE2} selinux/
-cp -p %{SOURCE3} selinux/
-cp -p %{SOURCE4} selinux/
 
 make -f %{_datadir}/selinux/devel/Makefile %{srcname}.pp
 bzip2 -9 %{srcname}.pp
@@ -197,7 +192,7 @@ done
 
 %if 0%{?with_selinux}
 install -D -m 0644 %{srcname}.pp.bz2 %{buildroot}%{_datadir}/selinux/packages/%{selinuxtype}/%{srcname}.pp.bz2
-install -D -p -m 0644 selinux/%{srcname}.if %{buildroot}%{_datadir}/selinux/devel/include/distributed/%{srcname}.if
+install -D -p -m 0644 keylime-selinux-%{policy_version}/%{srcname}.if %{buildroot}%{_datadir}/selinux/devel/include/distributed/%{srcname}.if
 %endif
 
 
@@ -325,6 +320,7 @@ fi
 %{python3_sitelib}/%{srcname}
 %{_datadir}/%{srcname}/scripts/create_mb_refstate
 %{_datadir}/%{srcname}/scripts/create_policy
+%{_bindir}/keylime_convert_ima_policy
 
 %files base
 %license LICENSE
@@ -346,25 +342,24 @@ fi
 %license LICENSE
 
 %changelog
-* Tue Nov 15 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.4
-- Do not use default values that need reading the config in methods
-  Resolves: rhbz#2142033 - Registrar may crash during EK validation when require_ek_cert is enabled [rhel-9.1.0.z]
+* Fri Jan 13 2023 Sergio Correia <scorreia@redhat.com> - 6.5.2-4
+- Backport upstream PR#1240 - logging: remove option to log into separate file
+  Resolves: rhbz#2154584 - keylime verifier is not logging to /var/log/keylime
 
-* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.3
-- Backport upstream PR#1156
-  Resolves: rhbz#2142033 - Registrar may crash during EK validation when require_ek_cert is enabled [rhel-9.1.0.z]
+* Thu Dec 1 2022 Sergio Correia <scorreia@redhat.com> - 6.5.2-3
+- Remove leftover policy file
+  Related: rhbz#2152135
 
-* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.2
-- Segmentation fault in create_mb_refstate script
-  Resolves: rhbz#2142034 - Segmentation fault in /usr/share/keylime/create_mb_refstate script [rhel-9.1.0.z]
+* Thu Dec 1 2022 Patrik Koncity <pkoncity@redhat.com> - 6.5.2-2
+- Use keylime selinux policy from upstream.
+  Resolves: rhbz#2152135
 
-* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1.1
-- ima: Fix log evaluation on quick-succession execution of scripts
-  Resolves: rhbz#2142032 - agent fails IMA attestation when one scripts is executed quickly after the other [rhel-9.1.0.z]
-
-* Thu Oct 13 2022 Sergio Correia <scorreia@redhat.com> - 6.5.1-1
-- Update to 6.5.1
+* Mon Nov 14 2022 Sergio Correia <scorreia@redhat.com> - 6.5.2-1
+- Update to 6.5.2
   Resolves: CVE-2022-3500
+  Resolves: rhbz#2138167 - agent fails IMA attestation when one scripts is executed quickly after the other
+  Resolves: rhbz#2140670 - Segmentation fault in /usr/share/keylime/create_mb_refstate script
+  Resolves: rhbz#142009 - Registrar may crash during EK validation when require_ek_cert is enabled
 
 * Tue Sep 13 2022 Sergio Correia <scorreia@redhat.com> - 6.5.0-1
 - Update to 6.5.0

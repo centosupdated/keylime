@@ -1,7 +1,7 @@
-From 76cbd7bbcce1793db9a3d64d962cfdb518ef4eff Mon Sep 17 00:00:00 2001
+From d6dd71e3a3fe8e822fbcaa0d88f19a0c3332cacd Mon Sep 17 00:00:00 2001
 From: Sergio Correia <scorreia@redhat.com>
 Date: Tue, 15 Nov 2022 07:09:13 -0300
-Subject: [PATCH 4/4] Do not use default values that need reading the config in
+Subject: [PATCH] Do not use default values that need reading the config in
  methods
 
 Following up from the recent refactoring that moved the EK validation
@@ -52,7 +52,7 @@ index d2fc54d..3576c64 100644
      """
      try:
 diff --git a/keylime/tenant.py b/keylime/tenant.py
-index dd9c09c..118f8c4 100644
+index b574d04..076b849 100644
 --- a/keylime/tenant.py
 +++ b/keylime/tenant.py
 @@ -430,7 +430,7 @@ class Tenant:
@@ -78,7 +78,7 @@ index ff41837..df6222c 100644
  
      @abstractmethod
 diff --git a/keylime/tpm/tpm_main.py b/keylime/tpm/tpm_main.py
-index 35f0a2f..09af0d0 100644
+index e1d1cf8..e244dfa 100644
 --- a/keylime/tpm/tpm_main.py
 +++ b/keylime/tpm/tpm_main.py
 @@ -776,12 +776,12 @@ class tpm(tpm_abstract.AbstractTPM):
